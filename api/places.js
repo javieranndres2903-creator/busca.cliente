@@ -4,7 +4,9 @@ export default async function handler(req, res) {
   if (typeof body === 'string') {
     try { body = JSON.parse(body); } catch (_) { body = {}; }
   }
-  const query = typeof body?.query === 'string' ? body.query : '';
+  const query = typeof body?.query === 'string'
+    ? body.query.replaceAll('nwr[', 'node[').replace('tags 300', 'tags 100')
+    : '';
   if (!query) return res.status(400).json({ error: 'Falta la consulta.' });
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 8000);
