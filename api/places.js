@@ -1,12 +1,25 @@
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Método no permitido.' });
-  const query = typeof req.body?.query === 'string' ? req.body.query : '';
+  let body = req.body;
+  if (typeof body === 'string') {
+    try { body = JSON.parse(body); } catch (_) { body = {}; }
+  }
+  const query = typeof body?.query === 'string' ? body.query : '';
   if (!query) return res.status(400).json({ error: 'Falta la consulta.' });
-  const response = await fetch('https://overpass-api.de/api/interpreter', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'VoltCode-Buscador/1.0' },
-    body: 'data=' + encodeURIComponent(query)
-  });
-  if (!response.ok) return res.status(response.status).json({ error: 'Overpass respondió ' + response.status });
-  return res.status(200).json(await response.json());
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 25000);
+  try {
+    const response = await fetch('https://overpass-api.de/api/interpreter', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'VoltCode-Buscador/1.0' },
+      body: 'data=' + encodeURIComponent(query),
+      signal: controller.signal
+    });
+    if (!response.ok) return res.status(response.status).json({ error: 'Overpass respondió ' + response.status });
+    return res.status(200).json(await response.json());
+  } catch (error) {
+    return res.status(504).json({ error: 'El mapa tardó demasiado en responder.' });
+  } finally {
+    clearTimeout(timer);
+  }
 }
