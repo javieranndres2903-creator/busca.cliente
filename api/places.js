@@ -7,15 +7,15 @@ export default async function handler(req, res) {
   const query = typeof body?.query === 'string' ? body.query : '';
   if (!query) return res.status(400).json({ error: 'Falta la consulta.' });
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 25000);
+  const timer = setTimeout(() => controller.abort(), 8000);
   try {
-    const response = await fetch('https://overpass-api.de/api/interpreter', {
+    const response = await fetch('https://overpass.kumi.systems/api/interpreter', {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'VoltCode-Buscador/1.0' },
       body: 'data=' + encodeURIComponent(query),
       signal: controller.signal
     });
-    if (!response.ok) return res.status(response.status).json({ error: 'Overpass respondió ' + response.status });
+    if (!response.ok) return res.status(response.status).json({ error: 'El servicio de mapas respondió ' + response.status });
     return res.status(200).json(await response.json());
   } catch (error) {
     return res.status(504).json({ error: 'El mapa tardó demasiado en responder.' });
