@@ -168,7 +168,6 @@ details summary:hover{color:var(--text)}
           <option value="2000">2 km</option>
           <option value="5000" selected>5 km</option>
           <option value="10000">10 km</option>
-          <option value="20000">20 km</option>
         </select>
       </label>
       <button id="btnLugar">Buscar zona</button>
@@ -303,10 +302,10 @@ function elegir(i){
 async function buscar(){
   const filtros = CATS[$('cat').value];
   const r = $('radio').value;
-  const query = `[out:json][timeout:60];(${filtros.map(f => `nwr[${f}][name](around:${r},${centro.lat},${centro.lon});`).join('')});out center tags 800;`;
+  const query = `[out:json][timeout:20];(${filtros.map(f => `nwr[${f}][name](around:${r},${centro.lat},${centro.lon});`).join('')});out center tags 300;`;
   setStatus('Buscando negocios… puede tardar unos segundos.');
   let data = null, fallo = 'sin respuesta';
-  for(const url of ['/api/places', ...ENDPOINTS]){
+  for(const url of ['/api/places']){
     try{
       const opciones = url === '/api/places'
         ? {method:'POST', body:JSON.stringify({query}), headers:{'Content-Type':'application/json'}}
