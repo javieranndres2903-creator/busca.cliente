@@ -1,6 +1,6 @@
 // Service worker: guarda la app para que abra rápido y funcione como instalada.
 // Las búsquedas de mapas siempre van a internet (no se guardan).
-const CACHE = 'vc-buscador-v1';
+const CACHE = 'vc-buscador-v2';
 const BASE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
