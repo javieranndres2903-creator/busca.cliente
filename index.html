@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#050A1A">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Buscador">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>Buscador de clientes – VoltCode</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#050A1A; --glass:rgba(11,21,52,.78); --glass2:rgba(16,30,72,.55);
+  --line:#1B2E6B; --line2:#2E4BB0; --text:#EAF2FF; --muted:#8EA4D6;
+  --neon:#22C4FF; --neon-ink:#021622; --amber:#FFC24D; --wa:#2BE07A;
+  --glow:0 0 0 1px rgba(34,196,255,.4),0 0 26px rgba(34,196,255,.25);
+  --font:"Sora","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;color:var(--text);font:15px/1.55 var(--font);min-height:100vh;
+  background:radial-gradient(900px 480px at 50% -140px,rgba(34,196,255,.22),transparent 70%),var(--bg)}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:linear-gradient(rgba(34,196,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(34,196,255,.06) 1px,transparent 1px);
+  background-size:46px 46px;
+  -webkit-mask-image:radial-gradient(ellipse 80% 60% at 50% 0,#000 10%,transparent 75%);
+          mask-image:radial-gradient(ellipse 80% 60% at 50% 0,#000 10%,transparent 75%)}
+header,main{position:relative;z-index:1;max-width:920px;margin:0 auto;padding:0 20px}
+
+/* Cabecera */
+.hero{display:flex;gap:20px;align-items:center;padding-top:34px;padding-bottom:22px}
+.bolt{flex:none;width:64px;height:86px;overflow:visible}
+.bolt path{fill:var(--neon);stroke:#9BE4FF;stroke-width:1.2;stroke-linejoin:round;
+  stroke-dasharray:190;filter:drop-shadow(0 0 8px var(--neon)) drop-shadow(0 0 22px rgba(34,196,255,.6));
+  animation:trazo 1s ease-out both,destello .9s .95s ease-out both}
+@keyframes trazo{from{stroke-dashoffset:190;fill-opacity:0}to{stroke-dashoffset:0;fill-opacity:1}}
+@keyframes destello{0%{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 60px #fff)}100%{filter:drop-shadow(0 0 8px var(--neon)) drop-shadow(0 0 22px rgba(34,196,255,.6))}}
+.brand{font-weight:700;font-size:15px;letter-spacing:.02em;color:var(--muted)}
+.brand span{color:var(--neon);text-shadow:0 0 14px rgba(34,196,255,.8)}
+h1{margin:2px 0 6px;font-size:clamp(28px,5.4vw,44px);line-height:1.06;font-weight:800;letter-spacing:-.025em}
+.hero p{margin:0;color:var(--muted);max-width:56ch}
+
+/* Paneles */
+main{display:grid;gap:16px;padding-bottom:70px}
+section{background:var(--glass);border:1px solid var(--line);border-radius:16px;padding:18px;
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 10px 40px rgba(0,0,0,.35)}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:end}
+label{display:grid;gap:5px;color:var(--muted);font-size:13px;font-weight:600}
+input[type=text],select,textarea{background:rgba(5,10,26,.8);color:var(--text);border:1px solid var(--line);border-radius:10px;
+  padding:10px 12px;font:inherit;font-weight:400;transition:border-color .2s,box-shadow .2s}
+input[type=text]{min-width:250px}
+select{cursor:pointer}
+input[type=text]:focus,select:focus,textarea:focus{outline:none;border-color:var(--neon);box-shadow:0 0 0 3px rgba(34,196,255,.18)}
+textarea{width:100%;min-height:90px;resize:vertical}
+input[type=checkbox]{accent-color:var(--neon);width:16px;height:16px}
+
+/* Botones */
+button,.btn{background:var(--neon);color:var(--neon-ink);border:0;border-radius:10px;padding:10px 16px;font:inherit;font-weight:700;
+  cursor:pointer;text-decoration:none;display:inline-block;box-shadow:0 0 18px rgba(34,196,255,.35);
+  transition:transform .15s,box-shadow .2s,background .2s}
+button:hover,.btn:hover{transform:translateY(-1px);box-shadow:0 0 28px rgba(34,196,255,.6)}
+button:active,.btn:active{transform:translateY(0)}
+.btn.wa{background:var(--wa);color:#032612;box-shadow:0 0 18px rgba(43,224,122,.35)}
+.btn.wa:hover{box-shadow:0 0 28px rgba(43,224,122,.65)}
+button.ghost,.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line2);box-shadow:none}
+button.ghost:hover,.btn.ghost:hover{border-color:var(--neon);box-shadow:0 0 18px rgba(34,196,255,.25)}
+:focus-visible{outline:2px solid var(--neon);outline-offset:2px}
+
+/* Zonas y estado */
+#zonas{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+#zonas p{margin:0;color:var(--muted);font-size:13px}
+.zona{text-align:left;background:rgba(5,10,26,.7);color:var(--text);border:1px solid var(--line);font-weight:400;box-shadow:none}
+.zona:hover{border-color:var(--neon);box-shadow:0 0 18px rgba(34,196,255,.25)}
+.zona.on{border-color:var(--neon);color:var(--neon);font-weight:700;box-shadow:var(--glow)}
+#status{margin:14px 0 0;color:var(--muted);min-height:0}
+#status:empty{display:none}
+#status.err{color:#FF8E8E}
+#status.load::before{content:"";display:inline-block;width:13px;height:13px;margin-right:9px;vertical-align:-2px;
+  border:2px solid var(--line2);border-top-color:var(--neon);border-radius:50%;animation:giro .8s linear infinite}
+@keyframes giro{to{transform:rotate(360deg)}}
+
+/* Resultados */
+.top{display:flex;gap:16px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:14px}
+#resumen{font-size:18px;font-weight:700}
+.top label{display:flex;flex-direction:row;align-items:center;gap:8px;color:var(--text);font-weight:500;cursor:pointer}
+.list{display:grid;gap:14px}
+.card{position:relative;background:var(--glass2);border:1px solid var(--line);border-radius:14px;padding:16px 16px 14px 22px;display:grid;gap:10px;
+  transition:transform .2s,border-color .2s,box-shadow .25s,opacity .2s}
+.card::before{content:"";position:absolute;left:0;top:16px;bottom:16px;width:3px;border-radius:3px;background:var(--line2)}
+.card.s-sin::before{background:var(--neon);box-shadow:0 0 14px var(--neon)}
+.card.s-redes::before{background:var(--amber);box-shadow:0 0 12px rgba(255,194,77,.7)}
+.card:hover{transform:translateY(-2px);border-color:var(--line2);box-shadow:var(--glow)}
+.card.done{opacity:.5}
+.list.nuevo .card{animation:entra .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0) * 45ms)}
+@keyframes entra{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.card h3{margin:0;font-size:18px;font-weight:700;letter-spacing:-.01em;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.badge{display:inline-block;border-radius:999px;padding:2px 11px;font-size:12px;font-weight:700}
+.b-sin{background:var(--neon);color:var(--neon-ink);box-shadow:0 0 14px rgba(34,196,255,.55)}
+.b-redes{background:var(--amber);color:#3A2600}
+.b-web{background:var(--line);color:var(--muted)}
+dl{margin:0;display:grid;grid-template-columns:104px 1fr;gap:4px 14px;font-size:14px}
+dt{color:var(--muted)}
+dd{margin:0;overflow-wrap:anywhere}
+dd.no{color:#5D72A8;font-style:italic}
+dd a{color:var(--neon);text-decoration:none}
+dd a:hover{text-decoration:underline}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:4px}
+.actions .btn{padding:8px 14px;font-size:14px}
+.actions label{flex-direction:row;align-items:center;gap:8px;color:var(--muted);margin-left:auto;font-weight:500;cursor:pointer}
+.note{color:var(--muted);font-size:13px;margin:14px 0 0}
+details summary{cursor:pointer;color:var(--muted);font-weight:600}
+details summary:hover{color:var(--text)}
+
+@media (max-width:560px){
+  .hero{gap:14px}
+  .bolt{width:46px;height:62px}
+  dl{grid-template-columns:1fr;gap:0}
+  dt{margin-top:6px;font-size:12px}
+  input[type=text]{min-width:0;width:100%}
+  .row>label,.row>button{flex:1 1 100%}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="hero">
+  <svg class="bolt" viewBox="0 0 48 64" aria-hidden="true"><path d="M30 2 L6 36 H21 L15 62 L42 24 H27 Z"/></svg>
+  <div>
+    <div class="brand"><span>Volt</span>Code</div>
+    <h1>Encuentra negocios sin página web.</h1>
+    <p>Elige el tipo de negocio y la zona. Te muestro quién no tiene sitio y te llevo directo a su WhatsApp.</p>
+    <button class="ghost" id="btnInstalar" type="button" hidden style="margin-top:12px">Instalar app en este teléfono</button>
+  </div>
+</header>
+
+<main>
+  <section>
+    <div class="row">
+      <label>Tipo de negocio
+        <select id="cat">
+          <option value="comida">Restaurantes y comida rápida</option>
+          <option value="cafe">Cafeterías y panaderías</option>
+          <option value="barberia">Barberías y peluquerías</option>
+          <option value="belleza">Belleza y estética</option>
+          <option value="ropa">Ropa y zapatos</option>
+          <option value="ferre">Ferreterías</option>
+          <option value="gym">Gimnasios</option>
+          <option value="salud">Clínicas y odontólogos</option>
+          <option value="auto">Talleres y autos</option>
+          <option value="hotel">Hoteles y posadas</option>
+        </select>
+      </label>
+      <label>Ciudad o zona
+        <input type="text" id="lugar" value="Valencia, Carabobo, Venezuela" placeholder="Ej: Maracay, Aragua, Venezuela">
+      </label>
+      <label>Radio
+        <select id="radio">
+          <option value="2000">2 km</option>
+          <option value="5000" selected>5 km</option>
+          <option value="10000">10 km</option>
+          <option value="20000">20 km</option>
+        </select>
+      </label>
+      <button id="btnLugar">Buscar zona</button>
+    </div>
+    <div id="zonas"></div>
+    <div id="status"></div>
+  </section>
+
+  <section id="resultados" hidden>
+    <div class="top">
+      <strong id="resumen"></strong>
+      <div class="row">
+        <label><input type="checkbox" id="fSin" checked> Solo sin web</label>
+        <label><input type="checkbox" id="fOcultar"> Ocultar contactados</label>
+      </div>
+    </div>
+    <div class="list" id="lista"></div>
+    <p class="note">“Sin web” quiere decir que OpenStreetMap no tiene sitio registrado. Su mapa no está completo en todos lados, así que usa “Ver en mapa” para confirmarlo antes de escribirles.</p>
+  </section>
+
+  <section>
+    <details>
+      <summary>Mensajes de WhatsApp por tipo de negocio</summary>
+      <div class="row" style="margin-top:14px">
+        <label>Tu nombre
+          <input type="text" id="yo" placeholder="Ej: Carlos">
+        </label>
+        <label>Enlace a tu portafolio o demo (opcional)
+          <input type="text" id="demo" placeholder="https://...">
+        </label>
+      </div>
+      <div class="row" style="margin-top:14px">
+        <label>Editar el mensaje de
+          <select id="catMsg"></select>
+        </label>
+      </div>
+      <label style="margin-top:12px">Parte central del mensaje (usa {nombre} para el nombre del negocio)
+        <textarea id="cuerpo"></textarea>
+      </label>
+      <div class="row" style="margin-top:10px">
+        <button class="ghost" id="btnRestaurar" type="button">Restaurar este mensaje</button>
+      </div>
+      <p class="note"><strong>Vista previa:</strong> <span id="vista"></span></p>
+    </details>
+  </section>
+</main>
+
+<script>
+const CATS = {
+  comida:   ['amenity~"^(restaurant|fast_food|food_court)$"'],
+  cafe:     ['amenity="cafe"','shop="bakery"'],
+  barberia: ['shop~"^(hairdresser|barber)$"'],
+  belleza:  ['shop~"^(beauty|cosmetics)$"','amenity="spa"'],
+  ropa:     ['shop~"^(clothes|shoes|boutique|fashion_accessories)$"'],
+  ferre:    ['shop~"^(doityourself|hardware|trade)$"'],
+  gym:      ['leisure="fitness_centre"'],
+  salud:    ['amenity~"^(clinic|dentist|doctors)$"'],
+  auto:     ['shop~"^(car_repair|car|car_parts)$"'],
+  hotel:    ['tourism~"^(hotel|guest_house|hostel)$"']
+};
+const TIPOS = {restaurant:'Restaurante',fast_food:'Comida rápida',food_court:'Patio de comidas',cafe:'Cafetería',bakery:'Panadería',
+  hairdresser:'Peluquería',barber:'Barbería',beauty:'Belleza',cosmetics:'Cosméticos',spa:'Spa',clothes:'Ropa',shoes:'Zapatos',
+  boutique:'Boutique',fashion_accessories:'Accesorios',doityourself:'Ferretería',hardware:'Ferretería',trade:'Comercio',
+  fitness_centre:'Gimnasio',clinic:'Clínica',dentist:'Odontólogo',doctors:'Médico',car_repair:'Taller',car:'Autos',
+  car_parts:'Repuestos',hotel:'Hotel',guest_house:'Posada',hostel:'Hostal'};
+const CALLING = {ve:58,co:57,mx:52,ar:54,cl:56,pe:51,ec:593,es:34,us:1,pa:507,do:1,br:55,uy:598,bo:591,py:595,cr:506,gt:502,hn:504,sv:503,ni:505};
+const ENDPOINTS = ['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
+const REDES_RE = /facebook\.com|fb\.com|instagram\.com|linktr\.ee|wa\.me|whatsapp|tiktok\.com/i;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let centro = null, prefijo = '58', negocios = [], zonasData = [], contactados = new Set();
+
+try { contactados = new Set(JSON.parse(localStorage.getItem('vc_contactados') || '[]')); } catch(e) {}
+const guardar = () => { try { localStorage.setItem('vc_contactados', JSON.stringify([...contactados])); } catch(e) {} };
+function setStatus(msg, err){ const s = $('status'); s.textContent = msg; s.className = err ? 'err' : (msg.endsWith('…') ? 'load' : ''); }
+
+// 1. Buscar zona
+$('btnLugar').onclick = async () => {
+  const q = $('lugar').value.trim();
+  if(!q) return;
+  setStatus('Buscando la zona…');
+  $('zonas').innerHTML = '';
+  const errores = [];
+  zonasData = [];
+  for(const [nombre, fn] of [['Nominatim', geoNominatim], ['Photon', geoPhoton]]){
+    try{ zonasData = await fn(q); if(zonasData.length) break; }
+    catch(e){ errores.push(nombre + ': ' + (e.message || e)); }
+  }
+  if(!zonasData.length){
+    setStatus(errores.length
+      ? 'No pude consultar el mapa (' + errores.join(' | ') + '). Prueba con otra red, o desactiva el VPN o el bloqueador de anuncios para esta página.'
+      : 'No encontré esa zona. Prueba con otro nombre.', true);
+    return;
+  }
+  if(zonasData.length === 1){ elegir(0); return; }
+  setStatus('');
+  $('zonas').innerHTML = '<p>Toca la zona que buscas:</p>' + zonasData.map((d,i) =>
+    `<button class="zona" data-i="${i}">${esc(d.display_name.slice(0,90))}</button>`).join('');
+};
+
+// Buscadores de zona: ambos devuelven {display_name, lat, lon, address:{country_code}}
+async function geoNominatim(q){
+  const r = await fetch('https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=6&accept-language=es&q=' + encodeURIComponent(q));
+  if(!r.ok) throw new Error('respondió ' + r.status);
+  return (await r.json()).map(d => ({display_name:d.display_name, lat:d.lat, lon:d.lon, address:{country_code:d.address && d.address.country_code}}));
+}
+async function geoPhoton(q){
+  const r = await fetch('https://photon.komoot.io/api/?limit=6&q=' + encodeURIComponent(q));
+  if(!r.ok) throw new Error('respondió ' + r.status);
+  return (await r.json()).features.map(f => {
+    const p = f.properties || {};
+    return {display_name:[p.name, p.city, p.state, p.country].filter(Boolean).join(', '),
+            lat:f.geometry.coordinates[1], lon:f.geometry.coordinates[0],
+            address:{country_code:String(p.countrycode || '').toLowerCase()}};
+  });
+}
+$('zonas').addEventListener('click', e => { const i = e.target.dataset && e.target.dataset.i; if(i !== undefined) elegir(+i); });
+$('cat').onchange = () => { if(centro) buscar(); };
+$('radio').onchange = () => { if(centro) buscar(); };
+
+function elegir(i){
+  const d = zonasData[i];
+  centro = {lat:+d.lat, lon:+d.lon};
+  const cc = d.address && d.address.country_code;
+  prefijo = String(CALLING[cc] || 58);
+  document.querySelectorAll('.zona').forEach((b,k) => b.classList.toggle('on', k === i));
+  buscar();
+}
+
+// 2. Buscar negocios de la categoría elegida
+async function buscar(){
+  const filtros = CATS[$('cat').value];
+  const r = $('radio').value;
+  const query = `[out:json][timeout:60];(${filtros.map(f => `nwr[${f}][name](around:${r},${centro.lat},${centro.lon});`).join('')});out center tags 800;`;
+  setStatus('Buscando negocios… puede tardar unos segundos.');
+  let data = null, fallo = 'sin respuesta';
+  for(const url of ENDPOINTS){
+    try{
+      const resp = await fetch(url, {method:'POST', body:'data=' + encodeURIComponent(query), headers:{'Content-Type':'application/x-www-form-urlencoded'}});
+      if(resp.ok){ data = await resp.json(); break; }
+      fallo = 'respondió ' + resp.status;
+    }catch(e){ fallo = e.message || String(e); }
+  }
+  if(!data){ setStatus('No pude traer los negocios (' + fallo + '). Espera un minuto e inténtalo de nuevo, o prueba con otra red.', true); return; }
+  negocios = data.elements.map(parsear).filter(Boolean);
+  setStatus('');
+  $('resultados').hidden = false;
+  pintar(true);
+  $('resultados').scrollIntoView({behavior:'smooth'});
+}
+
+function parsear(el){
+  const t = el.tags || {};
+  if(!t.name) return null;
+  let web = t.website || t['contact:website'] || t.url || '';
+  let redes = t['contact:instagram'] || t.instagram || t['contact:facebook'] || t.facebook || '';
+  if(web && REDES_RE.test(web)){ redes = redes || web; web = ''; }
+  const dir = [t['addr:street'], t['addr:housenumber'], t['addr:suburb'] || t['addr:city']].filter(Boolean).join(', ');
+  const tipo = t.amenity || t.shop || t.leisure || t.tourism || '';
+  return {
+    cat: $('cat').value, id: el.type[0] + el.id, nombre: t.name, tipo: TIPOS[tipo] || tipo, dir,
+    tel: t.phone || t['contact:phone'] || t['contact:mobile'] || t.mobile || t['contact:whatsapp'] || '',
+    email: t.email || t['contact:email'] || '', horario: t.opening_hours || '',
+    web, redes, estado: web ? 'web' : (redes ? 'redes' : 'sin'),
+    lat: el.lat ?? (el.center && el.center.lat), lon: el.lon ?? (el.center && el.center.lon)
+  };
+}
+
+function waNumero(raw){
+  if(!raw) return '';
+  const primero = raw.split(/[;,\/]/)[0].trim();
+  const d = primero.replace(/\D/g,'');
+  if(!d) return '';
+  if(primero.startsWith('+')) return d;
+  if(d.startsWith('00')) return d.slice(2);
+  if(d.startsWith('0')) return prefijo + d.slice(1);
+  if(d.startsWith(prefijo) && d.length >= prefijo.length + 9) return d;
+  return prefijo + d;
+}
+const link = u => /^https?:\/\//i.test(u) ? u : 'http://' + u;
+
+// Mensajes por tipo de negocio
+const CUERPOS = {
+  comida:   'Puedo hacerle un menú digital: sus clientes ven la carta con fotos y precios desde el celular y le piden por WhatsApp, y usted cambia platos y precios cuando quiera.',
+  cafe:     'Puedo hacerle un menú digital con fotos, precios, horario y ubicación, para que sus clientes lo vean desde el celular y le hagan pedidos por WhatsApp.',
+  barberia: 'Puedo hacerle una página donde sus clientes reserven citas en línea y vean sus servicios y precios, para que usted lleve un mejor control de su agenda.',
+  belleza:  'Puedo hacerle una página con sus servicios y precios donde sus clientes reserven citas en línea, para que usted lleve un mejor control de su agenda.',
+  ropa:     'Puedo hacerle una tienda en línea para vender sus productos: catálogo con fotos, tallas y precios, y pedidos directo por WhatsApp a cualquier hora.',
+  ferre:    'Puedo hacerle un catálogo en línea con sus productos y precios, para que sus clientes consulten y le pidan por WhatsApp sin tener que ir hasta el local.',
+  gym:      'Puedo hacerle una web para que lleve a sus clientes y sus pagos y registre todo más fácil: ficha de cada miembro, control de mensualidades y seguimiento, sin cuadernos ni hojas sueltas.',
+  salud:    'Puedo hacerle una página con sus servicios, ubicación y horarios donde los pacientes pidan su cita en línea, para que usted ordene mejor su agenda.',
+  auto:     'Puedo hacerle una página con sus servicios y precios donde sus clientes pidan cita o presupuesto por WhatsApp y vean su ubicación y horario.',
+  hotel:    'Puedo hacerle una página con sus habitaciones, fotos y tarifas, para que los huéspedes consulten disponibilidad y reserven directo por WhatsApp.'
+};
+const leer = k => { try { return localStorage.getItem(k); } catch(e) { return null; } };
+const guardarK = (k, v) => { try { localStorage.setItem(k, v); } catch(e) {} };
+const cuerpoDe = cat => leer('vc_msg_' + cat) || CUERPOS[cat] || '';
+
+function mensajeDe(n){
+  const yo = $('yo').value.trim(), demo = $('demo').value.trim();
+  const intro = {
+    sin:   `Vi que ${n.nombre} todavía no tiene página web.`,
+    redes: `Vi que ${n.nombre} se promociona por redes, pero todavía no tiene página web propia.`,
+    web:   `Vi la página de ${n.nombre} y creo que se puede aprovechar más.`
+  }[n.estado];
+  return [
+    'Hola, buenas.',
+    yo ? `Soy ${yo}, de VoltCode, diseño páginas web para negocios.` : 'Soy diseñador web de VoltCode.',
+    intro,
+    cuerpoDe(n.cat).replace(/\{nombre\}/g, n.nombre),
+    demo ? `Aquí puede ver ejemplos de mi trabajo: ${demo}` : '',
+    `Si le interesa, le muestro cómo se vería para ${n.nombre}, sin compromiso. ¿Le escribo los detalles por aquí?`
+  ].filter(Boolean).join(' ');
+}
+
+$('catMsg').innerHTML = $('cat').innerHTML;
+$('catMsg').value = $('cat').value;
+$('yo').value = leer('vc_yo') || '';
+$('demo').value = leer('vc_demo') || '';
+function cargarCuerpo(){ $('cuerpo').value = cuerpoDe($('catMsg').value); vista(); }
+function vista(){ $('vista').textContent = mensajeDe({nombre:'[nombre del negocio]', estado:'sin', cat:$('catMsg').value}); }
+$('catMsg').onchange = cargarCuerpo;
+$('cuerpo').oninput = () => { guardarK('vc_msg_' + $('catMsg').value, $('cuerpo').value); vista(); };
+$('btnRestaurar').onclick = () => { try { localStorage.removeItem('vc_msg_' + $('catMsg').value); } catch(e) {} cargarCuerpo(); if(negocios.length) pintar(); };
+$('yo').oninput = () => { guardarK('vc_yo', $('yo').value); vista(); };
+$('demo').oninput = () => { guardarK('vc_demo', $('demo').value); vista(); };
+['yo','demo','cuerpo'].forEach(id => $(id).addEventListener('change', () => negocios.length && pintar()));
+$('cat').addEventListener('change', () => { $('catMsg').value = $('cat').value; cargarCuerpo(); });
+cargarCuerpo();
+
+// 3. Mostrar fichas
+function pintar(animar){
+  $('lista').classList.toggle('nuevo', !!animar);
+  const orden = {sin:0, redes:1, web:2};
+  const ver = negocios
+    .filter(n => !$('fSin').checked || n.estado !== 'web')
+    .filter(n => !$('fOcultar').checked || !contactados.has(n.id))
+    .sort((a,b) => orden[a.estado]-orden[b.estado] || (!!b.tel - !!a.tel));
+  const sinWeb = negocios.filter(n => n.estado !== 'web').length;
+  $('resumen').textContent = `${negocios.length} negocios · ${sinWeb} sin web`;
+  if(!ver.length){ $('lista').innerHTML = '<p class="note">No hay resultados con estos filtros. Prueba otro tipo de negocio, otro radio o desactiva “Solo sin web”.</p>'; return; }
+
+  const badge = {sin:['b-sin','Sin web'], redes:['b-redes','Solo redes'], web:['b-web','Con web']};
+  const fila = (k, v, html) => v ? `<dt>${k}</dt><dd>${html || esc(v)}</dd>` : `<dt>${k}</dt><dd class="no">No registrado</dd>`;
+  $('lista').innerHTML = ver.slice(0,300).map((n, i) => {
+    const num = waNumero(n.tel);
+    const msg = mensajeDe(n);
+    const mapa = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(n.nombre + ' ' + (n.lat ? n.lat + ',' + n.lon : ''));
+    const buscarTel = 'https://www.google.com/search?q=' + encodeURIComponent(n.nombre + ' ' + $('lugar').value + ' teléfono');
+    return `<div class="card s-${n.estado} ${contactados.has(n.id) ? 'done' : ''}" style="--i:${Math.min(i,12)}">
+      <h3>${esc(n.nombre)}<span class="badge ${badge[n.estado][0]}">${badge[n.estado][1]}</span></h3>
+      <dl>
+        ${fila('Tipo', n.tipo)}
+        ${fila('Dirección', n.dir)}
+        ${fila('Teléfono', n.tel)}
+        ${fila('Horario', n.horario)}
+        ${fila('Email', n.email)}
+        ${fila('Sitio web', n.web, n.web ? `<a href="${esc(link(n.web))}" target="_blank" rel="noopener">${esc(n.web)}</a>` : '')}
+        ${fila('Redes', n.redes)}
+      </dl>
+      <div class="actions">
+        ${num ? `<a class="btn wa" href="https://wa.me/${num}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Escribir por WhatsApp</a>`
+              : `<a class="btn ghost" href="${buscarTel}" target="_blank" rel="noopener">Buscar su teléfono</a>`}
+        <a class="btn ghost" href="${mapa}" target="_blank" rel="noopener">Ver en mapa</a>
+        <label><input type="checkbox" data-id="${n.id}" ${contactados.has(n.id) ? 'checked' : ''}> Contactado</label>
+      </div>
+    </div>`;
+  }).join('');
+}
+$('lista').addEventListener('change', e => {
+  const id = e.target.dataset && e.target.dataset.id;
+  if(!id) return;
+  e.target.checked ? contactados.add(id) : contactados.delete(id);
+  guardar();
+  if($('fOcultar').checked) pintar(); else e.target.closest('.card').classList.toggle('done', e.target.checked);
+});
+['fSin','fOcultar'].forEach(id => $(id).addEventListener('change', () => negocios.length && pintar()));
+
+// Instalar como app + modo sin conexión para la propia página
+let promptInstalar = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); promptInstalar = e; $('btnInstalar').hidden = false; });
+$('btnInstalar').onclick = async () => {
+  if(!promptInstalar) return;
+  promptInstalar.prompt();
+  try { await promptInstalar.userChoice; } catch(e) {}
+  promptInstalar = null; $('btnInstalar').hidden = true;
+};
+window.addEventListener('appinstalled', () => { $('btnInstalar').hidden = true; });
+if('serviceWorker' in navigator){
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+</script>
+</body>
+</html>
