@@ -272,7 +272,7 @@ $('btnLugar').onclick = async () => {
 
 // Buscadores de zona: ambos devuelven {display_name, lat, lon, address:{country_code}}
 async function geoNominatim(q){
-  const r = await fetch('https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=6&accept-language=es&q=' + encodeURIComponent(q));
+  const r = await fetch('/api/geocode?q=' + encodeURIComponent(q));
   if(!r.ok) throw new Error('respondió ' + r.status);
   return (await r.json()).map(d => ({display_name:d.display_name, lat:d.lat, lon:d.lon, address:{country_code:d.address && d.address.country_code}}));
 }
@@ -306,9 +306,12 @@ async function buscar(){
   const query = `[out:json][timeout:60];(${filtros.map(f => `nwr[${f}][name](around:${r},${centro.lat},${centro.lon});`).join('')});out center tags 800;`;
   setStatus('Buscando negocios… puede tardar unos segundos.');
   let data = null, fallo = 'sin respuesta';
-  for(const url of ENDPOINTS){
+  for(const url of ['/api/places', ...ENDPOINTS]){
     try{
-      const resp = await fetch(url, {method:'POST', body:'data=' + encodeURIComponent(query), headers:{'Content-Type':'application/x-www-form-urlencoded'}});
+      const opciones = url === '/api/places'
+        ? {method:'POST', body:JSON.stringify({query}), headers:{'Content-Type':'application/json'}}
+        : {method:'POST', body:'data=' + encodeURIComponent(query), headers:{'Content-Type':'application/x-www-form-urlencoded'}};
+      const resp = await fetch(url, opciones);
       if(resp.ok){ data = await resp.json(); break; }
       fallo = 'respondió ' + resp.status;
     }catch(e){ fallo = e.message || String(e); }
@@ -432,7 +435,7 @@ function pintar(animar){
       </dl>
       <div class="actions">
         ${num ? `<a class="btn wa" href="https://wa.me/${num}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Escribir por WhatsApp</a>`
-              : `<a class="btn ghost" href="${buscarTel}" target="_blank" rel="noopener">Buscar su teléfono</a>`}
+              : `<a class="btn ghost" href="${buscarTel}" target="_blank" rel="noopener">Buscar WhatsApp / teléfono</a>`}
         <a class="btn ghost" href="${mapa}" target="_blank" rel="noopener">Ver en mapa</a>
         <label><input type="checkbox" data-id="${n.id}" ${contactados.has(n.id) ? 'checked' : ''}> Contactado</label>
       </div>
