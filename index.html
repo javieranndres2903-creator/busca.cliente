@@ -302,7 +302,7 @@ function elegir(i){
 async function buscar(){
   const filtros = CATS[$('cat').value];
   const r = $('radio').value;
-  const query = `[out:json][timeout:20];(${filtros.map(f => `nwr[${f}][name](around:${r},${centro.lat},${centro.lon});`).join('')});out center tags 300;`;
+  const query = `[out:json][timeout:20];(${filtros.map(f => `node[${f}][name](around:${r},${centro.lat},${centro.lon});`).join('')});out tags 100;`;
   setStatus('Buscando negocios… puede tardar unos segundos.');
   let data = null, fallo = 'sin respuesta';
   for(const url of ['/api/places']){
