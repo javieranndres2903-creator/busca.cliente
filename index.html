@@ -300,16 +300,13 @@ function elegir(i){
 
 // 2. Buscar negocios de la categoría elegida
 async function buscar(){
-  const filtros = CATS[$('cat').value];
   const r = $('radio').value;
-  const query = `[out:json][timeout:20];(${filtros.map(f => `node[${f}][name](around:${r},${centro.lat},${centro.lon});`).join('')});out tags 100;`;
+  const query = {cat:$('cat').value, lat:centro.lat, lon:centro.lon, radius:Number(r)};
   setStatus('Buscando negocios… puede tardar unos segundos.');
   let data = null, fallo = 'sin respuesta';
-  for(const url of ['https://overpass.kumi.systems/api/interpreter', '/api/places']){
+  for(const url of ['/api/places']){
     try{
-      const opciones = url === '/api/places'
-        ? {method:'POST', body:JSON.stringify({query}), headers:{'Content-Type':'application/json'}}
-        : {method:'POST', body:'data=' + encodeURIComponent(query), headers:{'Content-Type':'application/x-www-form-urlencoded'}};
+      const opciones = {method:'POST', body:JSON.stringify(query), headers:{'Content-Type':'application/json'}};
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 45000);
       const resp = await fetch(url, {...opciones, signal: controller.signal});
