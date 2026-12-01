@@ -311,7 +311,10 @@ async function buscar(){
       const opciones = url === '/api/places'
         ? {method:'POST', body:JSON.stringify({query}), headers:{'Content-Type':'application/json'}}
         : {method:'POST', body:'data=' + encodeURIComponent(query), headers:{'Content-Type':'application/x-www-form-urlencoded'}};
-      const resp = await fetch(url, opciones);
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 30000);
+      const resp = await fetch(url, {...opciones, signal: controller.signal});
+      clearTimeout(timer);
       if(resp.ok){ data = await resp.json(); break; }
       fallo = 'respondió ' + resp.status;
     }catch(e){ fallo = e.message || String(e); }
